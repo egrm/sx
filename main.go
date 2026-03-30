@@ -10,8 +10,9 @@ func main() {
 
 	var filtered []string
 	for _, a := range args {
-		if a == "--human" {
-			humanOutput = true
+		if a == "--json" {
+			jsonOutput = true
+		} else if a == "--human" {
 		} else {
 			filtered = append(filtered, a)
 		}
@@ -46,14 +47,15 @@ func cmdHelp() {
 	fmt.Print(helpText)
 }
 
-const helpText = `sx — Agent-optimized SearXNG CLI
+const helpText = `sx - Agent-optimized SearXNG CLI
 
 USAGE
   sx <query> [flags]          Search (default action)
   sx <command> [args...]      Subcommands
 
 GLOBAL FLAGS
-  --human    Human-readable output (default: compact JSON)
+  --json     JSON output (default: Markdown)
+  --human    Alias for default Markdown output
 
 SEARCH FLAGS
   -n N          Max results (default: 10)
@@ -76,12 +78,12 @@ CONFIG
   Config file: ~/.config/sx/config.json
 
 OUTPUT
-  Default: compact JSON to stdout. Errors: JSON to stderr.
-  Use --human for human-readable output.
+  Default: Markdown bullets to stdout. Errors: JSON to stderr.
+  Use --json for structured output.
 
 EXAMPLES
   sx "rust async patterns"
   sx "breaking news" -c news -n 5
-  sx "site:github.com searxng" -e google,brave
+  sx "site:github.com searxng" -e google
   sx "recent events" -t week
 `

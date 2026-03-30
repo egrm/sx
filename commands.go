@@ -91,10 +91,10 @@ func cmdSearch(args []string) error {
 		return err
 	}
 
-	if humanOutput {
-		printSearchHuman(resp)
-	} else {
+	if jsonOutput {
 		output(resp)
+	} else {
+		printSearchMarkdown(resp)
 	}
 	return nil
 }
@@ -108,10 +108,10 @@ func cmdEngines() error {
 	if err != nil {
 		return err
 	}
-	if humanOutput {
-		printEnginesHuman(engines)
-	} else {
+	if jsonOutput {
 		output(engines)
+	} else {
+		printEnginesHuman(engines)
 	}
 	return nil
 }
@@ -125,10 +125,10 @@ func cmdCategories() error {
 	if err != nil {
 		return err
 	}
-	if humanOutput {
-		printCategoriesHuman(categories)
-	} else {
+	if jsonOutput {
 		output(categories)
+	} else {
+		printCategoriesHuman(categories)
 	}
 	return nil
 }
@@ -139,10 +139,10 @@ func cmdConfig(args []string) error {
 		if err := saveConfig(Config{URL: url}); err != nil {
 			return err
 		}
-		if humanOutput {
-			fmt.Printf("Saved URL: %s\n", url)
-		} else {
+		if jsonOutput {
 			output(map[string]string{"url": url, "status": "saved"})
+		} else {
+			fmt.Printf("Saved URL: %s\n", url)
 		}
 		return nil
 	}
@@ -155,10 +155,10 @@ func cmdConfig(args []string) error {
 	if os.Getenv("SX_URL") != "" {
 		source = "SX_URL env var"
 	}
-	if humanOutput {
-		printConfigHuman(cfg.URL, source)
-	} else {
+	if jsonOutput {
 		output(map[string]string{"url": cfg.URL, "source": source})
+	} else {
+		printConfigHuman(cfg.URL, source)
 	}
 	return nil
 }

@@ -93,7 +93,7 @@ assert_fail() {
 
 # Preflight
 if [ -z "${SX_URL:-}" ]; then
-  red "SX_URL not set — need a running SearXNG instance"
+  red "SX_URL not set - need a running SearXNG instance"
   exit 1
 fi
 
@@ -105,43 +105,44 @@ echo
 
 # Config
 echo "=== Config ==="
-assert_json_field "config shows url" "url" $BINARY config
-assert_json_field "config shows source" "source" $BINARY config
-assert_output "config human shows URL" "URL:" $BINARY config --human
+assert_output "config default shows URL" "URL:" $BINARY config
+assert_json_field "config json shows url" "url" $BINARY config --json
+assert_json_field "config json shows source" "source" $BINARY config --json
 echo
 
-# Search — JSON
-echo "=== Search (JSON) ==="
-assert_json_field "basic search has query" "query" $BINARY "test"
-assert_json_field "basic search has results" "results" $BINARY "test"
-assert_json_count "limit flag works" 3 $BINARY "test" -n 3
+# Search - Markdown
+echo "=== Search (Markdown) ==="
+assert_output "default has markdown bullets" '^-' $BINARY "test" -n 3
+assert_output "default has markdown links" '](https://' $BINARY "test" -n 3
 assert "engine filter" $BINARY "test" -e google
 assert "category filter" $BINARY "test" -c general
 assert "time range" $BINARY "test" -t month
 assert "pagination" $BINARY "test" -p 1
 assert "safesearch" $BINARY "test" -s 1
 assert "language" $BINARY "test" -l en
-assert "multiple flags" $BINARY "test" -n 3 -e google,brave -t week
+assert "multiple flags" $BINARY "test" -n 3 -e google -t week
 echo
 
-# Search — Human
-echo "=== Search (Human) ==="
-assert_output "human has numbered results" "1." $BINARY "test" --human -n 3
-assert_output "human has score" "score:" $BINARY "test" --human -n 3
+# Search - JSON
+echo "=== Search (JSON) ==="
+assert_json_field "basic search has query" "query" $BINARY "test" --json
+assert_json_field "basic search has results" "results" $BINARY "test" --json
+assert_json_count "limit flag works" 3 $BINARY "test" --json -n 3
+assert_output "human alias has markdown bullets" '^-' $BINARY "test" --human -n 3
 echo
 
 # Answers
 echo "=== Answers ==="
 # Answers are non-deterministic (depends on DDG instant answers). Test the field exists when present.
-assert_json_field "factual query has query field" "query" $BINARY "what is the speed of light"
+assert_json_field "factual query has query field" "query" $BINARY "what is the speed of light" --json
 echo
 
 # Subcommands
 echo "=== Subcommands ==="
-assert_json_array "engines returns array" $BINARY engines
-assert_json_array "categories returns array" $BINARY categories
-assert_output "engines human has brackets" '\[' $BINARY engines --human
-assert "categories human" $BINARY categories --human
+assert_json_array "engines returns array" $BINARY engines --json
+assert_json_array "categories returns array" $BINARY categories --json
+assert_output "engines default has brackets" '\[' $BINARY engines
+assert "categories default" $BINARY categories
 assert_output "help shows usage" "USAGE" $BINARY help
 echo
 

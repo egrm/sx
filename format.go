@@ -3,11 +3,12 @@ package main
 import (
 	"encoding/json"
 	"fmt"
+	"net/url"
 	"os"
 	"strings"
 )
 
-var humanOutput bool
+var jsonOutput bool
 
 func output(v any) {
 	enc := json.NewEncoder(os.Stdout)
@@ -23,20 +24,20 @@ func exitError(err error) {
 	os.Exit(1)
 }
 
-func printSearchHuman(resp *SearchResponse) {
-	pad := 60 - len(resp.Query)
-	if pad < 2 {
-		pad = 2
-	}
-	fmt.Printf("%s%s%d results\n\n", resp.Query, strings.Repeat(" ", pad), len(resp.Results))
-
+func printSearchMarkdown(resp *SearchResponse) {
 	for i, r := range resp.Results {
-		fmt.Printf("%d. %s\n", i+1, r.Title)
-		fmt.Printf("   %s\n", r.URL)
-		if r.Content != "" {
-			fmt.Printf("   %s\n", r.Content)
+		title := r.Title
+		if title == "" {
+			title = r.URL
 		}
-		fmt.Printf("   [%s]  score: %.1f\n", strings.Join(r.Engines, ", "), r.Score)
+		fmt.Printf("- [%s](%s)\n", escapeMarkdown(title), r.URL)
+		meta := resultMeta(r)
+		if meta != "" {
+			fmt.Printf("  %s\n", meta)
+		}
+		if r.Content != "" {
+			fmt.Printf("  %s\n", r.Content)
+		}
 		if i < len(resp.Results)-1 {
 			fmt.Println()
 		}
@@ -51,6 +52,27 @@ func printSearchHuman(resp *SearchResponse) {
 	if len(resp.Corrections) > 0 {
 		fmt.Printf("\nCorrections: %s\n", strings.Join(resp.Corrections, ", "))
 	}
+}
+
+func resultMeta(r Result) string {
+	parts := []string{domainForURL(r.URL)}
+	if r.Published != "" {
+		parts = append(parts, "published: "+r.Published)
+	}
+	return strings.Join(parts, " | ")
+}
+
+func domainForURL(raw string) string {
+	u, err := url.Parse(raw)
+	if err != nil || u.Host == "" {
+		return ""
+	}
+	return u.Host
+}
+
+func escapeMarkdown(s string) string {
+	replacer := strings.NewReplacer("[", "\\[", "]", "\\]", "(", "\\(", ")", "\\)")
+	return replacer.Replace(s)
 }
 
 func printEnginesHuman(engines []Engine) {
