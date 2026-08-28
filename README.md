@@ -14,13 +14,13 @@ A minimal CLI that wraps [SearXNG](https://docs.searxng.org/)'s search API. Desi
 ## Install
 
 ```bash
-go install github.com/stardust/sx@latest
+go install github.com/egrm/sx@latest
 ```
 
 Or build from source:
 
 ```bash
-git clone https://github.com/stardust/sx
+git clone https://github.com/egrm/sx
 cd sx
 go build -o sx .
 cp sx ~/.local/bin/
